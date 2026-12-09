@@ -1,0 +1,8 @@
+.venv/
+__pycache__/
+.pytest_cache/
+# collected data lives in your private repo (KB_DIR), never here
+kb/
+data/
+SAVED_POSTS.md
+*.tmp

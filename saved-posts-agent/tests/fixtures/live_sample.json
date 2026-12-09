@@ -1,0 +1,6 @@
+[
+ {"url": "https://www.linkedin.com/feed/update/urn:li:activity:7250000000000000002", "source": "linkedin", "author": "Raj K", "text": "Terraform state locking explained with DynamoDB and S3 backends"},
+ {"url": "https://www.instagram.com/aws.builders/p/CxRaG001/", "source": "instagram", "author": "aws.builders", "text": "5 AWS Lambda cold start tricks every serverless dev should know"},
+ {"url": "https://www.instagram.com/reel/DkUbe002/", "source": "instagram", "author": "k8s.daily", "text": "Kubernetes Services: ClusterIP vs NodePort vs LoadBalancer"},
+ {"url": "https://www.linkedin.com/posts/newguy_agents-activity-7250000000000000004-Q1", "source": "linkedin", "author": "New Guy", "text": "Building AI agents with MCP tool use: a hands-on guide"}
+]
