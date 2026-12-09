@@ -1,18 +1,18 @@
 # saved-posts-agent
 
 Collects my saved posts from **LinkedIn** and **Instagram**, uses Claude to sort the
-technical ones by concept and sub-topic, and writes them into a single Markdown
-knowledge base, `SAVED_POSTS.md`. All original links are kept.
+technical ones by concept and sub-topic, and writes them into a Markdown
+knowledge base, one file per platform: `LINKEDIN_POSTS.md` and `INSTAGRAM_POSTS.md`. All original links are kept.
 
 The code is public; the collected posts are not. They go into a separate
 **private** repo (`KB_DIR`), because they include other people's post text and a
 fairly personal picture of what you are reading and job-hunting for.
 
 ```
- LinkedIn export ─┐                    ┌─ classify (Claude) ─┐
- Instagram export ┼─► data/posts.json ─┤                     ├─► SAVED_POSTS.md ─► git push
- live browser scan┘   (dedup by URL)   └─ hand edits kept  ──┘
-                     └──────────── all inside $KB_DIR (private repo) ────────────┘
+ LinkedIn export ─┐                    ┌─ classify (Claude) ─┐   ┌─► LINKEDIN_POSTS.md
+ Instagram export ┼─► data/posts.json ─┤                     ├───┤                       ─► git push
+ live browser scan┘   (dedup by URL)   └─ hand edits kept  ──┘   └─► INSTAGRAM_POSTS.md
+                     └──────────────── all inside $KB_DIR (private repo) ────────────────┘
 ```
 
 ## Setup
@@ -60,7 +60,7 @@ agent never handles your password. On later runs you can add `--headless`.
 | `python agent.py import --linkedin PATH --instagram PATH` | Pull links from export folders, files or .zip archives |
 | `python agent.py scan --linkedin --instagram --instagram-user H` | Logged-in browser scroll of your saved pages |
 | `python agent.py classify [--force]` | Sort posts that have no concept yet (`--force` re-sorts all) |
-| `python agent.py render` | Regenerate `$KB_DIR/SAVED_POSTS.md` |
+| `python agent.py render` | Regenerate `$KB_DIR/LINKEDIN_POSTS.md` and `INSTAGRAM_POSTS.md` |
 | `python agent.py run ... [--push]` | scan → classify → render, plus `git commit` and `git push` in `$KB_DIR` |
 
 ## How it works

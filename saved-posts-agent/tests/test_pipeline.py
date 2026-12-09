@@ -11,7 +11,7 @@ sys.path.insert(0, str(HERE.parent))
 import store  # noqa: E402
 from classifier import classify  # noqa: E402
 from collectors.exports import import_export  # noqa: E402
-from render import render  # noqa: E402
+from render import render_all  # noqa: E402
 
 FIX = HERE / "fixtures"
 
@@ -24,8 +24,8 @@ def build(tmp_path):
     live = [store.Post(**p) for p in json.loads((FIX / "live_sample.json").read_text())]
     store.merge(posts, live)
     classify(posts)
-    out = tmp_path / "SAVED_POSTS.md"
-    return posts, render(posts, out)
+    paths = render_all(posts, tmp_path)
+    return posts, "\n".join(p.read_text() for p in paths.values())
 
 
 def test_exports_parsed():
@@ -70,3 +70,11 @@ def test_state_roundtrip(tmp_path):
     again = store.load(path)
     assert again.keys() == posts.keys()
     assert store.merge(again, list(store.load(path).values())) == 0
+
+
+def test_one_file_per_platform(tmp_path):
+    posts, _ = build(tmp_path)
+    li = (tmp_path / "LINKEDIN_POSTS.md").read_text()
+    ig = (tmp_path / "INSTAGRAM_POSTS.md").read_text()
+    assert "instagram.com" not in li and "linkedin.com/" not in ig.split("generated")[1]
+    assert li.startswith("# Saved LinkedIn posts") and ig.startswith("# Saved Instagram posts")

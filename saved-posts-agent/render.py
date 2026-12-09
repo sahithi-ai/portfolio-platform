@@ -1,4 +1,5 @@
-"""Write SAVED_POSTS.md: one file, concepts > sub-topics > links.
+"""Write one Markdown file per platform (LINKEDIN_POSTS.md, INSTAGRAM_POSTS.md):
+concepts > sub-topics > links.
 
 Technical concepts come first, then "Non-technical", then posts that have no
 caption yet (still linked, so nothing is lost). The render refuses to write a
@@ -13,12 +14,27 @@ from pathlib import Path
 from classifier import NON_TECH
 from store import KB_DIR, Post
 
-OUTPUT = KB_DIR / "SAVED_POSTS.md"
 UNSORTED = "Unsorted (needs review)"
 SOURCE_LABEL = {"linkedin": "LinkedIn", "instagram": "Instagram"}
 
 
-def render(posts: dict[str, Post], out: Path = OUTPUT) -> str:
+def output_path(source: str, kb_dir: Path = KB_DIR) -> Path:
+    return kb_dir / f"{source.upper()}_POSTS.md"
+
+
+def render_all(posts: dict[str, Post], kb_dir: Path = KB_DIR) -> dict[str, Path]:
+    """Write one file per platform that has posts. Returns {source: path}."""
+    written = {}
+    for source in SOURCE_LABEL:
+        subset = {u: p for u, p in posts.items() if p.source == source}
+        if subset:
+            out = output_path(source, kb_dir)
+            render(subset, out, title=f"Saved {SOURCE_LABEL[source]} posts")
+            written[source] = out
+    return written
+
+
+def render(posts: dict[str, Post], out: Path, title: str = "Saved posts") -> str:
     groups: dict[str, dict[str, list[Post]]] = {}
     for p in posts.values():
         concept = p.concept or UNSORTED
@@ -29,12 +45,11 @@ def render(posts: dict[str, Post], out: Path = OUTPUT) -> str:
         return (c == UNSORTED, c == NON_TECH, c.lower())
 
     concepts = sorted(groups, key=concept_order)
-    counts = {s: sum(p.source == s for p in posts.values()) for s in SOURCE_LABEL}
 
     lines = [
-        "# Saved posts — technical knowledge base",
+        f"# {title}",
         "",
-        f"_{len(posts)} posts ({counts['linkedin']} LinkedIn, {counts['instagram']} Instagram) · "
+        f"_{len(posts)} posts · "
         f"generated {date.today().isoformat()} by saved-posts-agent. "
         "Edit concepts in `data/posts.json`, not here — this file is regenerated._",
         "",

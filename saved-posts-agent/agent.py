@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""saved-posts-agent: LinkedIn + Instagram saved posts -> one organised Markdown file.
+"""saved-posts-agent: LinkedIn + Instagram saved posts -> one organised Markdown file per platform.
 
   python agent.py import  --linkedin ~/Downloads/linkedin-export.zip
   python agent.py import  --instagram ~/Downloads/instagram-export.zip
@@ -9,7 +9,7 @@
   python agent.py run     [--linkedin] [--instagram --instagram-user <h>] [--push]
 
 `run` = scan (live, for whichever platforms you pass) + classify + render
-(+ git commit/push of SAVED_POSTS.md and data/posts.json in $KB_DIR with --push).
+(+ git commit/push of LINKEDIN_POSTS.md, INSTAGRAM_POSTS.md and data/posts.json in $KB_DIR with --push).
 
 Set KB_DIR to a clone of your PRIVATE knowledge-base repo.
 """
@@ -25,7 +25,7 @@ sys.path.insert(0, str(HERE))
 
 import store  # noqa: E402
 from classifier import classify  # noqa: E402
-from render import OUTPUT, render  # noqa: E402
+from render import output_path, render_all  # noqa: E402
 
 
 def cmd_import(a) -> None:
@@ -62,8 +62,9 @@ def cmd_classify(a) -> None:
 
 def cmd_render(_a) -> None:
     posts = store.load()
-    render(posts)
-    print(f"wrote {OUTPUT.name} with {len(posts)} posts")
+    for source, path in render_all(posts).items():
+        n = sum(p.source == source for p in posts.values())
+        print(f"wrote {path.name} with {n} posts")
 
 
 def cmd_run(a) -> None:
@@ -72,7 +73,8 @@ def cmd_run(a) -> None:
     cmd_classify(a)
     cmd_render(a)
     if a.push:
-        files = [str(OUTPUT), str(store.STATE_PATH)]
+        files = [str(output_path(s)) for s in ("linkedin", "instagram") if output_path(s).exists()]
+        files.append(str(store.STATE_PATH))
         subprocess.run(["git", "-C", str(store.KB_DIR), "add", *files], check=True)
         if subprocess.run(["git", "-C", str(store.KB_DIR), "diff", "--cached", "--quiet"]).returncode == 0:
             print("no changes to commit")

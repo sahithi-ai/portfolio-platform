@@ -4,5 +4,5 @@ __pycache__/
 # collected data lives in your private repo (KB_DIR), never here
 kb/
 data/
-SAVED_POSTS.md
+*_POSTS.md
 *.tmp
