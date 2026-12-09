@@ -122,33 +122,57 @@ def _llm(batch: list[Post], all_posts: dict[str, Post]) -> list[dict | None]:
 
 # --- offline fallback ------------------------------------------------------
 
+# Ordered: the first matching rule wins. Concept/sub-topic names match the
+# sections used for hand-sorted posts so everything lands in one tree.
+_AG, _GA, _ML, _CP = "AI Agents", "Generative AI & LLMs", "Machine Learning & MLOps", "AI Engineering Career Path"
+_AWS, _DO, _PR, _JS, _NT = "AWS & Cloud", "DevOps & Kubernetes", "Programming & Data Engineering", "Career & Job Search", NON_TECH
 KEYWORDS = [
-    ("AI Agents", "Agent frameworks", r"\bagents?\b|agentic|langgraph|crewai|\bmcp\b|tool use"),
-    ("Generative AI & LLMs", "RAG", r"\brag\b|retrieval|vector (db|database|store)|embedding"),
-    ("Generative AI & LLMs", "Prompting & fine-tuning", r"prompt|fine-?tun|lora"),
-    ("Generative AI & LLMs", "LLM fundamentals", r"\bllms?\b|gpt|claude|gemini|transformer|bedrock|genai|generative ai"),
-    ("Machine Learning", "ML fundamentals", r"machine learning|\bml\b|neural|regression|xgboost|pytorch|sagemaker"),
-    ("Kubernetes & Containers", "Kubernetes", r"kubernetes|\bk8s\b|kubectl|\beks\b|helm"),
-    ("Kubernetes & Containers", "Docker", r"docker|container"),
-    ("AWS", "Serverless", r"lambda|serverless|eventbridge|step functions"),
-    ("AWS", "Security & IAM", r"\biam\b|guardduty|security hub|\bscp\b"),
-    ("AWS", "General", r"\baws\b|amazon web services|\bs3\b|\bec2\b|cloudformation|\bcdk\b"),
-    ("DevOps & CI/CD", "Infrastructure as Code", r"terraform|pulumi|infrastructure as code|\biac\b"),
-    ("DevOps & CI/CD", "Pipelines", r"ci/cd|github actions|jenkins|argo ?cd|gitops|devops"),
-    ("System Design", "Architecture", r"system design|architecture|microservice|scalab|caching|load balanc"),
-    ("Security", "General", r"security|zero trust|oauth|vulnerab"),
-    ("Data Engineering", "Pipelines & SQL", r"\bsql\b|spark|kafka|airflow|data (pipeline|engineering)|etl"),
-    ("Python", "General", r"python|pandas|fastapi"),
-    ("Career & Interviews", "Interview prep", r"interview|resume|leetcode|job search|hiring|career"),
+    # --- technical --------------------------------------------------------
+    (_AWS, "AWS for GenAI & agents (Bedrock, AgentCore)", r"\bbedrock\b|agentcore|sagemaker|amazon q\b"),
+    (_AG, "MCP (Model Context Protocol)", r"\bmcp servers?\b|model context protocol|\bmcp\b.{0,60}\b(server|protocol|tools? (call|use))"),
+    (_GA, "Claude, Claude Code & Cowork", r"\bclaude\b|anthropic|cowork"),
+    (_AG, "Frameworks & open-source agents", r"langgraph|langchain|crewai|autogen|\bn8n\b|agent framework|openclaw"),
+    (_AG, "Courses & guides", r"\bai agents?\b|agentic|\bagents?\b.{0,40}\b(build|course|learn|guide)"),
+    (_GA, "RAG & vector search", r"\brag\b|retrieval[- ]augmented|vector (db|database|search|store)|embeddings?"),
+    (_GA, "Building LLMs from scratch", r"(build|train)\w* (an? |your own )?llms? from scratch|fine-?tun|\blora\b"),
+    (_GA, "How LLMs work", r"how (llms?|chatgpt|transformers?) work|transformer architecture|tokeniz|attention is all"),
+    (_GA, "Prompt engineering", r"prompt engineering|(chatgpt|claude|gemini|\bai\b|\bllms?\b|\bgpt\b).{0,80}\bprompts?\b|\bprompts?\b.{0,80}(chatgpt|claude|gemini|\bai\b|\bgpt\b)|^\W*act as an?\b"),
+    (_AWS, "AWS services & architecture", r"\baws\b|amazon web services|\bs3\b|\bec2\b|\blambda\b|cloudformation|\bcdk\b|\biam\b|\bvpc\b|solutions architect"),
+    (_DO, "Kubernetes & certifications", r"kubernetes|\bk8s\b|kubectl|\bhelm\b|\bcka\b"),
+    (_DO, "IaC & GitOps", r"terraform|ansible|gitops|argo ?cd|infrastructure as code"),
+    (_DO, "DevOps learning resources", r"devops|docker|ci/?cd|jenkins|github actions|linux command|\bsre\b|cloud engineer"),
+    ("System Design", "System design & architecture", r"system design|load balanc|microservices?|distributed system|scalab|cach(e|ing) strateg"),
+    (_ML, "ML engineering & MLOps", r"mlops|machine learning|\bml\b|deep learning|neural net|pytorch|tensorflow|scikit|computer vision|\bnlp\b"),
+    (_PR, "Data engineering & platforms (Databricks, Snowflake)", r"\bsql\b|databricks|snowflake|pyspark|apache spark|kafka|airflow|data engineer(ing)?\b|\betl\b|power ?bi|tableau|data analy(st|tics)"),
+    (_PR, "DSA", r"leetcode|\bdsa\b|data structures|dynamic programming|sorting algorithms?|graph algorithms?"),
+    (_PR, "Python, Git & CS fundamentals", r"python|javascript|\bgit\b|github|coding|programming|developer|software engineer|programmer|techie|full[- ]stack|\bapi\b|vs ?code|\bhtml\b|\bcss\b"),
+    (_GA, "AI tools & product news", r"aitools|artificial intelligence|#ai\b|chatgpt|\bgpt\b|gemini|openai|copilot|perplexity|\bllms?\b|generative ai|\bgenai\b|\bai tools?\b|cursor|lovable|replit|midjourney|notebooklm|vibe cod"),
+    (_CP, "Roadmaps & advice", r"\bai engineer|\b(ai|ml|data|cloud|tech|coding)\b.{0,40}roadmap|roadmap.{0,40}\b(ai|ml|data|cloud)\b|learn ai\b|\bai\b.{0,30}\b(courses?|career|skills?)\b|\b(ai|tech|data|cloud|coding|it)\b.{0,30}(free courses?|certifications?)"),
+    (_JS, "Resume & ATS", r"resume|\bcv\b|\bats\b|cover letter"),
+    (_JS, "Interview prep", r"interview"),
+    (_JS, "Job boards, hiring lists & outreach", r"job search|remote jobs?|hiring|job market|recruiter|referral|job seekers?|layoff"),
+    (_JS, "LinkedIn profile & personal brand", r"linkedin|personal brand"),
+    (_JS, "Career growth & soft skills", r"\bcareer\b|salary|promotion at work|public speaking|communication skills|leadership|corporate|manager"),
+    # --- non-technical ----------------------------------------------------
+    (_NT, "Kids & parenting", r"\bkids?\b|kiddo|toddler|child(ren)?|parent|preschool|kindergarten|montessori|worksheets?|\bmom\b|\bmum\b|baby|homeschool|sensory|fine motor|phonics"),
+    (_NT, "Recipes & food", r"recipe|cook|curry|chutney|\bdal\b|paneer|chicken|masala|biryani|sandwich|snack|breakfast|dinner|lunch|bake|cake|dough|\btsp\b|tbsp|cups? of|ingredients|instafood|food"),
+    (_NT, "Fitness & health", r"workout|exercise|yoga|\bfat\b|weight loss|belly|posture|stretch|fitness|\bgym\b|pilates|walking|protein|diet|dietitian|nutrition|hair ?(care|growth|fall)|skin ?care|sleep"),
+    (_NT, "Personal finance & investing", r"invest|stock|mutual fund|\bsip\b|\bppf\b|401k|\broth\b|\bira\b|credit card|savings?|budget|financ|money|tax|wealth|real estate"),
+    (_NT, "Books & self-improvement", r"\bbooks?\b|bookstagram|reading|\bread\b|habits?|discipline|productivity|mindset|self[- ]improvement|motivation|millionaire|success|journal"),
+    (_NT, "Spiritual & festivals", r"\bom\b|mantra|ganesha|lakshmi|shiva|krishna|hanuman|diya|puja|pooja|temple|diwali|navratri|sankranti|ugadi|astrolog|vastu|manifest|affirmation|ritual|spiritual|god\b"),
+    (_NT, "Travel & places", r"travel|trip|visit|vacation|itinerary|botanic|museum|beach|national park|things to do|weekend in|\bnyc\b|virginia|\bdc\b"),
+    (_NT, "Home, style & lifestyle", r"decor|home organi|outfit|saree|dress|fashion|style|makeup|cleaning|hack|amazon finds|shopping|garden|plants?"),
+    (_NT, "Content creation & social media", r"instagram|reels?|faceless|content creat|youtube channel|followers|canva|video edit|monetiz"),
 ]
 
 
 def _keywords(p: Post) -> dict:
-    text = p.text.lower()
+    text = re.sub(r"^(photo|video)( shared)? by .*? on \w+ \d{1,2}, \d{4}\.?", "", p.text, flags=re.I)
+    text = (p.author + " " + text).lower()
     for concept, subtopic, pattern in KEYWORDS:
         if re.search(pattern, text):
-            return {"title": _title(p.text), "concept": concept, "subtopic": subtopic, "technical": True}
-    return {"title": _title(p.text), "concept": NON_TECH, "subtopic": "Other", "technical": False}
+            return {"title": _title(p.text), "concept": concept, "subtopic": subtopic, "technical": concept != NON_TECH}
+    return None  # no rule matched: leave the post unsorted rather than guess
 
 
 def _title(text: str) -> str:

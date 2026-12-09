@@ -14,7 +14,7 @@ from classifier import NON_TECH
 from store import KB_DIR, Post
 
 OUTPUT = KB_DIR / "SAVED_POSTS.md"
-UNSORTED = "Unsorted (no caption yet)"
+UNSORTED = "Unsorted (needs review)"
 SOURCE_LABEL = {"linkedin": "LinkedIn", "instagram": "Instagram"}
 
 

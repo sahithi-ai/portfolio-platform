@@ -47,17 +47,18 @@ def test_every_link_once_and_grouped(tmp_path):
     posts, md = build(tmp_path)
     for url in posts:
         assert md.count(f"({url})") == 1, url
-    assert "## AWS" in md and "### Serverless" in md
-    assert "## Kubernetes & Containers" in md
+    assert "## AWS & Cloud" in md
+    assert "## DevOps & Kubernetes" in md and "### Kubernetes & certifications" in md
+    assert "## Generative AI & LLMs" in md and "### RAG & vector search" in md
     assert "## Non-technical" in md
-    assert "## Unsorted (no caption yet)" in md  # travel reel from export has no caption
+    assert "## Unsorted (needs review)" in md  # travel reel from export has no caption
     assert "utm_source" not in md and "igsh" not in md
 
 
 def test_hand_edits_survive_reclassify(tmp_path):
     posts, _ = build(tmp_path)
     p = posts["https://www.instagram.com/reel/DkUbe002"]
-    p.concept, p.subtopic = "Kubernetes & Containers", "Networking"
+    p.concept, p.subtopic = "DevOps & Kubernetes", "Networking"
     classify(posts)
     assert p.subtopic == "Networking"
 
